@@ -11,7 +11,7 @@ INC_DIR   := include
 BUILD_DIR := build
  
 CC        := cmoc
-CFLAGS    := --vectrex -O2 -I$(INC_DIR)
+CFLAGS    := --vectrex -O0 -I$(INC_DIR)
 LDFLAGS   := --vectrex
  
 EMU       := mame
@@ -46,7 +46,7 @@ $(BUILD_DIR):
 	mkdir -p $@
  
 run: $(TARGET)
-	$(EMU) $(EMUFLAGS) $(TARGET)
+	$(EMU) $(EMUFLAGS) $(TARGET) -sound pulse -wavwrite test.wav
  
 clean:
 	rm -rf $(BUILD_DIR) $(TARGET) *.map *.lst *.link

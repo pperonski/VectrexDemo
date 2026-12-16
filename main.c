@@ -22,11 +22,14 @@ Plans for demos:
 #include <vectrex/bios.h>
 #include "draw.h"
 #include "point_transformation.h"
+#include "audio.h"
 #include "config.h"
 
-int main()
+void cude_demo()
 {
-    int16_t rectangle[8][3] =
+    static int16_t demo_counter = 0;
+
+    static int16_t rectangle[8][3] =
         {
             {-32, -32, -32}, /* 0 */
             {32, -32, -32},  /* 1 */
@@ -54,7 +57,11 @@ int main()
 
     while (1)
     {
+        if (!wp_frame()) /* fill the BIOS music work buffer */
+            wp_init();
         wait_retrace();
+        vx_do_sound();
+
         intensity(0x7f);
         set_scale(0x7f);
 
@@ -65,7 +72,20 @@ int main()
         draw_figure(translated_rectangle, cube_path);
 
         angle += 4;
+
+        demo_counter++;
+
+        if (demo_counter == 10000)
+        {
+            return;
+        }
     }
+}
+
+int main()
+{
+    wp_init();
+    cude_demo();
 
     return 0;
 }

@@ -1,12 +1,12 @@
 #include <vectrex/bios.h>
 
 #include "draw.h"
+#include "audio.h"
 #include "config.h"
 
 void line_ex(int8_t x, int8_t y)
 {
     line(y, x);
-    // do other stuff if needed
 }
 
 void draw2d(int16_t points[][2], const uint16_t num_points)
