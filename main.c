@@ -7,13 +7,13 @@ To do:
 
 Plans for demos:
 
-1. Rotating and squashing cube
+1. Rotating and squashing cube - done
 
 2. Wave lines
 
-3. Moving through tunnel
+3. Moving through tunnel - started
 
-4. Moving through asteroid field
+4. Moving through asteroid field - started
 
 5. Planet with orbiting moon
 
@@ -233,27 +233,43 @@ void asteroids_demo()
     // objects as much as possible.
     // maybe use smaller objects/smaller max scale to make
     // asteroids not too big
+    //
+    // we can also make fixed points for spawning points
+    // or let's make asteroids fixed and only change thier z
+    // coordinates
+    //
+    // We need decrease size of asteroids or increase spacing between
+    // them
+    // or increase distance between
+    //
+    // We can decrease its total amount on the screen and
+    // introduce several types of asteroids
 
-    const int16_t points_count = 8;
+    const int16_t points_count = 16;
 
-    int16_t points[8][3];
+    int16_t points[16][3];
 
-    for (uint8_t i = 0; i < 8; i++)
+    for (uint8_t y = 0; y < 4; y++)
     {
-        points[i][0] = random();
-        points[i][1] = random();
-        points[i][2] = (random() + 127) / 2;
+        for (uint8_t x = 0; x < 4; x++)
+        {
+            uint16_t id = y * 4 + x;
+            points[id][0] = -50 + x * 25;
+            points[id][1] = -50 + y * 25;
+            points[id][2] = (random() + 127) / 2;
+        }
     }
 
-    int16_t stone[][2] = {
+    // First point is starting coordinates
+    // and other are difference for line call
+    const int16_t stone[][2] = {
         {50, 0},
-        {25, 43},
-        {-25, 43},
+        {-24, 43},
         {-50, 0},
         {-25, -43},
-        {25, -43}};
-
-    int16_t transformed_stone[6][2];
+        {24, -43},
+        {50, 0},
+        {24, 43}};
 
     uint16_t start = VEC_LOOP_COUNT;
 
@@ -269,19 +285,14 @@ void asteroids_demo()
         {
             int16_t *p = points[i];
 
-            for (uint8_t o = 0; o < 6; o++)
-            {
-                transformed_stone[o][0] = stone[o][0] + p[0];
-                transformed_stone[o][1] = stone[o][1] + p[1];
-            }
+            int16_t x = stone[0][0] + p[0];
+            int16_t y = stone[0][1] + p[1];
 
-            p[2] -= 2;
+            p[2] -= 1;
 
             if (p[2] < 0 || p[2] > 127)
             {
                 // give random coordinates
-                p[0] = random();
-                p[1] = random();
                 p[2] = 127;
                 continue;
             }
@@ -289,7 +300,14 @@ void asteroids_demo()
             uint8_t scale = 127 - (uint8_t)p[2];
 
             set_scale(0x7f);
-            draw2d(transformed_stone, 6, scale >> 1);
+            reset_beam();
+            move((int8_t)y, (int8_t)x);
+            set_scale(scale);
+
+            for (uint8_t i = 1; i < 7; i++)
+            {
+                line_ex((int8_t)stone[i][0], (int8_t)stone[i][1]);
+            }
         }
 
         if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
