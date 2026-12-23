@@ -27,6 +27,15 @@ with synthesised sound. It is better than nothing I guess.
 #include "point_transformation.h"
 #include "audio.h"
 #include "config.h"
+#include "global.h"
+
+void refresh()
+{
+    if (!wp_frame()) /* fill the BIOS music work buffer */
+        wp_init();
+    wait_retrace();
+    vx_do_sound();
+}
 
 void cude_demo()
 {
@@ -51,7 +60,7 @@ void cude_demo()
     };
 
     /* Pairs of vertex indices to draw as lines */
-    static const uint8_t cube_path[] =
+    const uint8_t cube_path[] =
         {
             PATH_MOVE | 0, 1, 2, 3, 0, 4, 5, 6, 7, 4, /* back face, down, front face */
             PATH_MOVE | 1, 5,
@@ -59,7 +68,7 @@ void cude_demo()
             PATH_MOVE | 3, 7,
             PATH_END};
 
-    static const uint8_t plane_path[] = {
+    const uint8_t plane_path[] = {
         PATH_MOVE | 0, 1, 2, 3, 0, PATH_END};
 
     int16_t transformed_rectangle[8][3];
@@ -73,12 +82,11 @@ void cude_demo()
 
     uint8_t plane_draw = 0;
 
+    uint16_t start = VEC_LOOP_COUNT;
+
     while (1)
     {
-        if (!wp_frame()) /* fill the BIOS music work buffer */
-            wp_init();
-        wait_retrace();
-        vx_do_sound();
+        refresh();
 
         intensity(0x7f);
         set_scale(0x7f);
@@ -147,7 +155,144 @@ void cude_demo()
             }
         }
 
-        if (demo_counter == 10000)
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(30))
+        {
+            return;
+        }
+    }
+}
+
+void tunnel_demo()
+{
+    // I need to think it through
+    int16_t hexagon[][3] = {
+        {50, 0, 0},
+        {25, 43, 0},
+        {-25, 43, 0},
+        {-50, 0, 0},
+        {-25, -43, 0},
+        {25, -43, 0}};
+
+    int16_t tunnel_outlines[][2][2] = {
+        {{16, 0}, {100, 0}},
+        {{8, 13}, {50, 86}},
+        {{-7, 13}, {-49, 86}},
+        {{-16, 0}, {-100, 0}},
+        {{-8, -13}, {-50, -86}},
+        {{8, -13}, {50, -86}}};
+
+    const uint8_t hexagon_path[] = {
+        PATH_MOVE | 0, 1, 2, 3, 4, 5, 0, PATH_END};
+
+    int16_t transformed_hexagon[6][3];
+
+    uint16_t start = VEC_LOOP_COUNT;
+
+    uint8_t angle = 0;
+    uint8_t scale = 40;
+
+    while (1)
+    {
+        refresh();
+        intensity(0x7f);
+        set_scale(0x7f);
+
+        // draw tunnel outline
+        for (uint8_t i = 0; i < 6; i++)
+        {
+            draw_lines(tunnel_outlines[i], 2);
+        }
+
+        set_scale(40);
+        draw_figure(hexagon, hexagon_path);
+
+        set_scale(scale);
+        draw_figure(hexagon, hexagon_path);
+
+        scale++;
+
+        if (scale == 254)
+        {
+            scale = 40;
+        }
+
+        set_scale(254);
+        draw_figure(hexagon, hexagon_path);
+
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
+        {
+            return;
+        }
+    }
+}
+
+void asteroids_demo()
+{
+    // It works quite well
+    // but it would be nice to avoid overlapps between
+    // objects as much as possible.
+    // maybe use smaller objects/smaller max scale to make
+    // asteroids not too big
+
+    const int16_t points_count = 8;
+
+    int16_t points[8][3];
+
+    for (uint8_t i = 0; i < 8; i++)
+    {
+        points[i][0] = random();
+        points[i][1] = random();
+        points[i][2] = (random() + 127) / 2;
+    }
+
+    int16_t stone[][2] = {
+        {50, 0},
+        {25, 43},
+        {-25, 43},
+        {-50, 0},
+        {-25, -43},
+        {25, -43}};
+
+    int16_t transformed_stone[6][2];
+
+    uint16_t start = VEC_LOOP_COUNT;
+
+    int16_t z = 0;
+
+    while (1)
+    {
+        refresh();
+        intensity(0x7f);
+        set_scale(0x7f);
+
+        for (uint8_t i = 0; i < points_count; i++)
+        {
+            int16_t *p = points[i];
+
+            for (uint8_t o = 0; o < 6; o++)
+            {
+                transformed_stone[o][0] = stone[o][0] + p[0];
+                transformed_stone[o][1] = stone[o][1] + p[1];
+            }
+
+            p[2] -= 2;
+
+            if (p[2] < 0 || p[2] > 127)
+            {
+                // give random coordinates
+                p[0] = random();
+                p[1] = random();
+                p[2] = 127;
+                continue;
+            }
+
+            uint8_t scale = 127 - (uint8_t)p[2];
+
+            set_scale(0x7f);
+            draw2d(transformed_stone, 6, scale >> 1);
+        }
+
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
         {
             return;
         }
@@ -156,8 +301,9 @@ void cude_demo()
 
 int main()
 {
+    asteroids_demo();
     wp_init();
+    tunnel_demo();
     cude_demo();
-
     return 0;
 }

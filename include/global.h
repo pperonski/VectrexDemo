@@ -14,3 +14,7 @@ typedef struct
 // Make sure that all globals variables are stored in RAM
 #define STATE_ADDR 0xC880
 #define GLOBALS (*(Globals *)STATE_ADDR)
+
+#define VEC_LOOP_COUNT (*(uint16_t *)0xC825)
+// 0.2 ms seconds is one frame so 1/0.2 = 5
+#define SECONDS_TO_TICKS(x) (x * 5)

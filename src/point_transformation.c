@@ -3,13 +3,13 @@
 #include "point_transformation.h"
 #include "trig.h"
 
-void translate(const int8_t x, const int8_t y, const int8_t z, int8_t points[][3], const uint16_t num_points)
+void translate(const int8_t x, const int8_t y, const int8_t z, int16_t points[][3], int16_t output[][3], const uint16_t num_points)
 {
     for (uint16_t i = 0; i < num_points; i++)
     {
-        points[i][0] += x;
-        points[i][1] += y;
-        points[i][2] += z;
+        output[i][0] = points[i][0] + x;
+        output[i][1] = points[i][1] + y;
+        output[i][2] = points[i][2] + z;
     }
 }
 
