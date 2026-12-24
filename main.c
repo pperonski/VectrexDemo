@@ -226,6 +226,125 @@ void tunnel_demo()
     }
 }
 
+const int16_t stone1[][2] = {
+    {6, 51},
+    {23, -34},
+    {31, 5},
+    {33, 20},
+    {-15, 26},
+    {-20, -10},
+    {-32, 14},
+    {-20, -21}};
+
+void draw_stone1()
+{
+    for (uint8_t i = 1; i < 8; i++)
+    {
+        line((int8_t)stone1[i][1], (int8_t)stone1[i][0]);
+    }
+}
+
+const int16_t stone2[][2] = {
+    {33, 0},
+    {-4, 24},
+    {-21, 14},
+    {-23, -12},
+    {-29, -9},
+    {4, -29},
+    {21, -14},
+    {21, -21},
+    {30, 47}};
+
+void draw_stone2()
+{
+    for (uint8_t i = 1; i < 9; i++)
+    {
+        line((int8_t)stone2[i][1], (int8_t)stone2[i][0]);
+    }
+}
+
+const int16_t stone3[][2] = {
+    {33, 0},
+    {-4, 24},
+    {-21, 14},
+    {-23, -12},
+    {-29, -9},
+    {4, -29},
+    {21, -14},
+    {21, -21},
+    {30, 47}};
+
+void draw_stone3()
+{
+    for (uint8_t i = 1; i < 9; i++)
+    {
+        line((int8_t)stone3[i][1], (int8_t)stone3[i][0]);
+    }
+}
+
+const int16_t stone4[][2] = {
+    {33, 0},
+    {-4, 24},
+    {-21, 14},
+    {-23, -12},
+    {-29, -9},
+    {4, -29},
+    {21, -14},
+    {21, -21},
+    {30, 47}};
+
+void draw_stone4()
+{
+    for (uint8_t i = 1; i < 9; i++)
+    {
+        line((int8_t)stone4[i][1], (int8_t)stone4[i][0]);
+    }
+}
+
+const int16_t *get_stone_coord(uint8_t i)
+{
+    switch (i)
+    {
+    case 0:
+        return stone1[0];
+        break;
+    case 1:
+        return stone2[0];
+        break;
+    case 2:
+        return stone3[0];
+        break;
+    case 3:
+        return stone4[0];
+        break;
+    default:
+        return stone1[0];
+        break;
+    }
+}
+
+void draw_stone(uint8_t i)
+{
+    switch (i)
+    {
+    case 0:
+        draw_stone1();
+        break;
+    case 1:
+        draw_stone2();
+        break;
+    case 2:
+        draw_stone3();
+        break;
+    case 3:
+        draw_stone4();
+        break;
+    default:
+        draw_stone1();
+        break;
+    }
+}
+
 void asteroids_demo()
 {
     // It works quite well
@@ -243,33 +362,18 @@ void asteroids_demo()
     // or increase distance between
     //
     // We can decrease its total amount on the screen and
-    // introduce several types of asteroids
+    // introduce several types of asteroids and I think we would go this way
 
-    const int16_t points_count = 16;
+    const int16_t points_count = 4;
 
-    int16_t points[16][3];
-
-    for (uint8_t y = 0; y < 4; y++)
-    {
-        for (uint8_t x = 0; x < 4; x++)
-        {
-            uint16_t id = y * 4 + x;
-            points[id][0] = -50 + x * 25;
-            points[id][1] = -50 + y * 25;
-            points[id][2] = (random() + 127) / 2;
-        }
-    }
+    int16_t points[4][4] = {
+        {-50, -50, 20, 0},
+        {50, -50, 240, 1},
+        {-50, 50, 190, 2},
+        {50, 50, 80, 3}};
 
     // First point is starting coordinates
     // and other are difference for line call
-    const int16_t stone[][2] = {
-        {50, 0},
-        {-24, 43},
-        {-50, 0},
-        {-25, -43},
-        {24, -43},
-        {50, 0},
-        {24, 43}};
 
     uint16_t start = VEC_LOOP_COUNT;
 
@@ -285,15 +389,25 @@ void asteroids_demo()
         {
             int16_t *p = points[i];
 
-            int16_t x = stone[0][0] + p[0];
-            int16_t y = stone[0][1] + p[1];
+            uint8_t stone_id = (uint8_t)p[3];
+
+            const int16_t *coords = get_stone_coord(stone_id);
+
+            int16_t x = coords[0] + p[0];
+            int16_t y = coords[1] + p[1];
 
             p[2] -= 1;
 
-            if (p[2] < 0 || p[2] > 127)
+            if (p[2] < 0)
             {
                 // give random coordinates
-                p[2] = 127;
+                p[2] = 255;
+                p[3] = random() % 4;
+                continue;
+            }
+
+            if (p[2] > 127)
+            {
                 continue;
             }
 
@@ -304,10 +418,7 @@ void asteroids_demo()
             move((int8_t)y, (int8_t)x);
             set_scale(scale);
 
-            for (uint8_t i = 1; i < 7; i++)
-            {
-                line_ex((int8_t)stone[i][0], (int8_t)stone[i][1]);
-            }
+            draw_stone(stone_id);
         }
 
         if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
