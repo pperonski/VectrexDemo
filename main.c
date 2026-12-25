@@ -1,19 +1,14 @@
 /*
 
-To do:
-
-- add vertical scalling to the cube
-- tilt the view of the cube
-
 Plans for demos:
 
 1. Rotating and squashing cube - done
 
-2. Wave lines
+2. Wave lines - started
 
 3. Moving through tunnel - started
 
-4. Moving through asteroid field - started
+4. Moving through asteroid field - done
 
 5. Planet with orbiting moon
 
@@ -235,17 +230,6 @@ void asteroids_demo()
     // objects as much as possible.
     // maybe use smaller objects/smaller max scale to make
     // asteroids not too big
-    //
-    // we can also make fixed points for spawning points
-    // or let's make asteroids fixed and only change thier z
-    // coordinates
-    //
-    // We need decrease size of asteroids or increase spacing between
-    // them
-    // or increase distance between
-    //
-    // We can decrease its total amount on the screen and
-    // introduce several types of asteroids and I think we would go this way
 
     const int16_t points_count = 4;
 
@@ -311,8 +295,371 @@ void asteroids_demo()
     }
 }
 
+void wave_demo()
+{
+    // In this demo we would tunnel like structures that would wave
+    // in sinusoidal patern
+
+    const int8_t sinsoidal_wave[255] = {
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        16,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        37,
+        38,
+        39,
+        40,
+        40,
+        41,
+        42,
+        42,
+        43,
+        44,
+        44,
+        45,
+        45,
+        46,
+        46,
+        47,
+        47,
+        47,
+        48,
+        48,
+        48,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        49,
+        48,
+        48,
+        48,
+        48,
+        47,
+        47,
+        46,
+        46,
+        46,
+        45,
+        45,
+        44,
+        43,
+        43,
+        42,
+        42,
+        41,
+        40,
+        39,
+        39,
+        38,
+        37,
+        36,
+        35,
+        35,
+        34,
+        33,
+        32,
+        31,
+        30,
+        29,
+        28,
+        27,
+        26,
+        25,
+        24,
+        23,
+        22,
+        20,
+        19,
+        18,
+        17,
+        16,
+        15,
+        13,
+        12,
+        11,
+        10,
+        9,
+        7,
+        6,
+        5,
+        4,
+        3,
+        1,
+        0,
+        0,
+        -1,
+        -3,
+        -4,
+        -5,
+        -6,
+        -7,
+        -9,
+        -10,
+        -11,
+        -12,
+        -13,
+        -15,
+        -16,
+        -17,
+        -18,
+        -19,
+        -20,
+        -22,
+        -23,
+        -24,
+        -25,
+        -26,
+        -27,
+        -28,
+        -29,
+        -30,
+        -31,
+        -32,
+        -33,
+        -34,
+        -35,
+        -35,
+        -36,
+        -37,
+        -38,
+        -39,
+        -39,
+        -40,
+        -41,
+        -42,
+        -42,
+        -43,
+        -43,
+        -44,
+        -45,
+        -45,
+        -46,
+        -46,
+        -46,
+        -47,
+        -47,
+        -48,
+        -48,
+        -48,
+        -48,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -49,
+        -48,
+        -48,
+        -48,
+        -47,
+        -47,
+        -47,
+        -46,
+        -46,
+        -45,
+        -45,
+        -44,
+        -44,
+        -43,
+        -42,
+        -42,
+        -41,
+        -40,
+        -40,
+        -39,
+        -38,
+        -37,
+        -37,
+        -36,
+        -35,
+        -34,
+        -33,
+        -32,
+        -31,
+        -30,
+        -29,
+        -28,
+        -27,
+        -26,
+        -25,
+        -24,
+        -23,
+        -22,
+        -21,
+        -20,
+        -19,
+        -18,
+        -16,
+        -15,
+        -14,
+        -13,
+        -12,
+        -10,
+        -9,
+        -8,
+        -7,
+        -6,
+        -4,
+        -3,
+        -2,
+        -1};
+
+    const int8_t sinsoidal_wave_mod[25] = {
+        -50,
+        -48,
+        -46,
+        -43,
+        -41,
+        -38,
+        -36,
+        -34,
+        -32,
+        -30,
+        -28,
+        -27,
+        -25,
+        -24,
+        -23,
+        -22,
+        -22,
+        -21,
+        -21,
+        -21,
+        -21,
+        -22,
+        -23,
+        -24,
+        -25};
+    uint16_t start = VEC_LOOP_COUNT;
+
+    uint8_t ang = 0;
+
+    while (1)
+    {
+        refresh();
+        intensity(0x7f);
+        set_scale(0x7f);
+
+        for (uint8_t i = 0; i < 25; i++)
+        {
+            int8_t y = sinsoidal_wave[ang + i * 4] - 50 - i;
+
+            int8_t x = i * 3;
+            int8_t x4 = (i * 5) / 4;
+            int8_t x3 = i * 5;
+            int8_t x1 = i * 4;
+            int8_t x2 = i * 2;
+
+            reset_beam();
+            move(y, 0);
+            line(0, 1);
+
+            reset_beam();
+            move(y, x);
+            line(0, 1);
+
+            reset_beam();
+            move(y, x1);
+            line(0, 1);
+
+            reset_beam();
+            move(y, x2);
+            line(0, 1);
+
+            reset_beam();
+            move(y, x3);
+            line(0, 1);
+
+            reset_beam();
+            move(y, x4);
+            line(0, 1);
+
+            reset_beam();
+            move(y, -x);
+            line(0, 1);
+
+            reset_beam();
+            move(y, -x1);
+            line(0, 1);
+
+            reset_beam();
+            move(y, -x2);
+            line(0, 1);
+
+            reset_beam();
+            move(y, -x3);
+            line(0, 1);
+
+            reset_beam();
+            move(y, -x4);
+            line(0, 1);
+        }
+
+        ang++;
+
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
+        {
+            return;
+        }
+    }
+}
+
 int main()
 {
+    wave_demo();
     asteroids_demo();
     wp_init();
     tunnel_demo();
