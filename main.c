@@ -566,147 +566,11 @@ void wave_demo()
         -2,
         -1};
 
-    const int8_t x_tab_3[25] = {
-        0 + 8,
-        3 + 8,
-        6 + 8,
-        9 + 8,
-        12 + 8,
-        15 + 8,
-        18 + 8,
-        21 + 8,
-        24 + 8,
-        27 + 8,
-        30 + 8,
-        33 + 8,
-        36 + 8,
-        39 + 8,
-        42 + 8,
-        45 + 8,
-        48 + 8,
-        51 + 8,
-        54 + 8,
-        57 + 8,
-        60 + 8,
-        63 + 8,
-        66 + 8,
-        69 + 8,
-        72 + 8};
-
-    const int8_t x_tab_5[25] = {
-        0 + 10,
-        5 + 10,
-        10 + 10,
-        15 + 10,
-        20 + 10,
-        25 + 10,
-        30 + 10,
-        35 + 10,
-        40 + 10,
-        45 + 10,
-        50 + 10,
-        55 + 10,
-        60 + 10,
-        65 + 10,
-        70 + 10,
-        75 + 10,
-        80 + 10,
-        85 + 10,
-        90 + 10,
-        95 + 10,
-        100 + 10,
-        105 + 10,
-        110 + 10,
-        115 + 10,
-        120 + 10};
-
-    const int8_t x_tab_4[25] = {
-        0 + 6,
-        4 + 6,
-        8 + 6,
-        12 + 6,
-        16 + 6,
-        20 + 6,
-        24 + 6,
-        28 + 6,
-        32 + 6,
-        36 + 6,
-        40 + 6,
-        44 + 6,
-        48 + 6,
-        52 + 6,
-        56 + 6,
-        60 + 6,
-        64 + 6,
-        68 + 6,
-        72 + 6,
-        76 + 6,
-        80 + 6,
-        84 + 6,
-        88 + 6,
-        92 + 6,
-        96 + 6};
-
-    const int8_t x_tab_2[25] = {
-        0 + 4,
-        2 + 4,
-        4 + 4,
-        6 + 4,
-        8 + 4,
-        10 + 4,
-        12 + 4,
-        14 + 4,
-        16 + 4,
-        18 + 4,
-        20 + 4,
-        22 + 4,
-        24 + 4,
-        26 + 4,
-        28 + 4,
-        30 + 4,
-        32 + 4,
-        34 + 4,
-        36 + 4,
-        38 + 4,
-        40 + 4,
-        42 + 4,
-        44 + 4,
-        46 + 4,
-        48 + 4};
-
-    const int8_t x_tab_5_2[25] = {
-        0 + 2,
-        1 + 2,
-        2 + 2,
-        3 + 2,
-        5 + 2,
-        6 + 2,
-        7 + 2,
-        8 + 2,
-        10 + 2,
-        11 + 2,
-        12 + 2,
-        13 + 2,
-        15 + 2,
-        16 + 2,
-        17 + 2,
-        18 + 2,
-        20 + 2,
-        21 + 2,
-        22 + 2,
-        23 + 2,
-        25 + 2,
-        26 + 2,
-        27 + 2,
-        28 + 2,
-        30 + 2};
-
     uint16_t start = VEC_LOOP_COUNT;
 
     uint8_t ang = 0;
 
     int8_t last_y = 0;
-    int8_t last_x = 0;
 
     int8_t y_values[25];
 
@@ -714,7 +578,7 @@ void wave_demo()
     {
         for (uint8_t i = 0; i < 25; i++)
         {
-            y_values[i] = sinsoidal_wave[ang + i * 2] - 50 - i * 2;
+            y_values[i] = sinsoidal_wave[ang + i * 8] - 50 - i * 2;
         }
 
         refresh();
@@ -722,43 +586,36 @@ void wave_demo()
         set_scale(0x7f);
 
         last_y = 0;
-        last_x = 0;
 
         reset_beam();
+        move(0, 4);
 
         for (uint8_t i = 0; i < 25; i++)
         {
             int8_t y = y_values[i];
 
-            int8_t x = x_tab_2[i];
-
-            move(y - last_y, x - last_x - 1);
+            move(y - last_y, 1);
             line(0, 1);
 
             last_y = y;
-            last_x = x;
         }
 
         last_y = 0;
-        last_x = 0;
 
         reset_beam();
+        move(0, 6);
 
         for (uint8_t i = 0; i < 25; i++)
         {
             int8_t y = y_values[i];
 
-            int8_t x = x_tab_3[i];
-
-            move(y - last_y, x - last_x - 1);
+            move(y - last_y, 2);
             line(0, 1);
 
             last_y = y;
-            last_x = x;
         }
 
         last_y = 0;
-        last_x = 0;
 
         reset_beam();
 
@@ -773,39 +630,33 @@ void wave_demo()
         }
 
         last_y = 0;
-        last_x = 0;
 
         reset_beam();
+        move(0, 8);
 
         for (uint8_t i = 0; i < 25; i++)
         {
             int8_t y = y_values[i];
 
-            int8_t x = x_tab_4[i];
-
-            move(y - last_y, x - last_x - 1);
+            move(y - last_y, 3);
             line(0, 1);
 
             last_y = y;
-            last_x = x;
         }
 
         last_y = 0;
-        last_x = 0;
 
         reset_beam();
+        move(0, 5);
 
         for (uint8_t i = 0; i < 25; i++)
         {
             int8_t y = y_values[i];
 
-            int8_t x = x_tab_5[i];
-
-            move(y - last_y, x - last_x - 1);
+            move(y - last_y, 4);
             line(0, 1);
 
             last_y = y;
-            last_x = x;
         }
 
         ang++;
