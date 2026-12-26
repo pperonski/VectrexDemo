@@ -618,20 +618,6 @@ void wave_demo()
         last_y = 0;
 
         reset_beam();
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, -1);
-            line(0, 1);
-
-            last_y = y;
-        }
-
-        last_y = 0;
-
-        reset_beam();
         move(0, 8);
 
         for (uint8_t i = 0; i < 25; i++)
@@ -654,6 +640,80 @@ void wave_demo()
             int8_t y = y_values[i];
 
             move(y - last_y, 4);
+            line(0, 1);
+
+            last_y = y;
+        }
+
+        last_y = 0;
+
+        reset_beam();
+
+        for (uint8_t i = 0; i < 25; i++)
+        {
+            int8_t y = y_values[i];
+
+            move(y - last_y, -1);
+            line(0, 1);
+
+            last_y = y;
+        }
+
+        last_y = 0;
+
+        reset_beam();
+        move(0, -4);
+
+        for (uint8_t i = 0; i < 25; i++)
+        {
+            int8_t y = y_values[i];
+
+            move(y - last_y, -2);
+            line(0, 1);
+
+            last_y = y;
+        }
+
+        last_y = 0;
+
+        reset_beam();
+        move(0, -6);
+
+        for (uint8_t i = 0; i < 25; i++)
+        {
+            int8_t y = y_values[i];
+
+            move(y - last_y, -3);
+            line(0, 1);
+
+            last_y = y;
+        }
+
+        last_y = 0;
+
+        reset_beam();
+        move(0, -8);
+
+        for (uint8_t i = 0; i < 25; i++)
+        {
+            int8_t y = y_values[i];
+
+            move(y - last_y, -4);
+            line(0, 1);
+
+            last_y = y;
+        }
+
+        last_y = 0;
+
+        reset_beam();
+        move(0, -5);
+
+        for (uint8_t i = 0; i < 25; i++)
+        {
+            int8_t y = y_values[i];
+
+            move(y - last_y, -5);
             line(0, 1);
 
             last_y = y;
