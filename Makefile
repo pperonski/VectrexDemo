@@ -46,7 +46,7 @@ $(BUILD_DIR):
 	mkdir -p $@
  
 run: $(TARGET)
-	$(EMU) $(EMUFLAGS) $(TARGET) -sound pulse -wavwrite test.wav
+	$(EMU) $(EMUFLAGS) $(TARGET) -sound pulse
  
 clean:
 	rm -rf $(BUILD_DIR) $(TARGET) *.map *.lst *.link
