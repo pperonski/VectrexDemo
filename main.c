@@ -12,7 +12,9 @@ Plans for demos:
 
 5. Planet with orbiting moon
 
-6. Saturn with dotted rings
+6. Saturn with dotted rings - started
+
+7. Rotating 3D Rat model
 
 Now playing raw samples is not quite possible, so we are left
 with synthesised sound. It is better than nothing I guess.
@@ -637,8 +639,282 @@ void wave_demo()
     }
 }
 
+void saturn_demo()
+{
+    /*
+    I have an idea.
+    Let it be a saturn for a few moments, but then its rings squish
+    and it would act as an eye.
+
+    We should make planet scale dependent on rings scales, to make
+    animation better.
+    */
+
+    const int8_t saturn[][2] = {
+        {0, 100},
+        {-17, -1},
+        {-16, -4},
+        {-15, -7},
+        {-14, -9},
+        {-12, -12},
+        {-9, -14},
+        {-7, -15},
+        {-4, -16},
+        {-1, -17},
+        {1, -17},
+        {4, -16},
+        {7, -15},
+        {9, -14},
+        {12, -12},
+        {14, -9},
+        {15, -7},
+        {16, -4},
+        {17, -1},
+        {17, 1},
+        {16, 4},
+        {15, 7},
+        {14, 9},
+        {12, 12},
+        {9, 14},
+        {7, 15},
+        {4, 16},
+        {1, 17},
+        {-1, 17},
+        {-4, 16},
+        {-7, 15},
+        {-9, 14},
+        {-12, 12},
+        {-14, 9},
+        {-15, 7},
+        {-16, 4},
+        {-17, 1}};
+
+    const int8_t ring[][2] = {
+        {0, 50},
+        {-17, 0},
+        {-16, -2},
+        {-15, -3},
+        {-14, -4},
+        {-12, -6},
+        {-9, -7},
+        {-7, -7},
+        {-4, -8},
+        {-1, -8},
+        {1, -8},
+        {4, -8},
+        {7, -7},
+        {9, -7},
+        {12, -6},
+        {14, -4},
+        {15, -3},
+        {16, -2},
+        {17, 0},
+        {17, 0},
+        {16, 2},
+        {15, 3},
+        {14, 4},
+        {12, 6},
+        {9, 7},
+        {7, 7},
+        {4, 8},
+        {1, 8},
+        {-1, 8},
+        {-4, 8},
+        {-7, 7},
+        {-9, 7},
+        {-12, 6},
+        {-14, 4},
+        {-15, 3},
+        {-16, 2},
+        {-17, 0}};
+
+    const int8_t eye[][2] = {
+        {0, 95},
+        {-50, -94},
+        {49, -95},
+        {50, 94},
+        {-50, 95}};
+
+    int8_t ring_y[37];
+
+    uint8_t pattern = 0x80;
+    uint8_t _pattern;
+
+    int8_t scale_offset = 0;
+
+    int8_t ring_y_offset = 0;
+
+    int16_t scale = 1;
+    int8_t scale_dir = 1;
+
+    uint16_t start = VEC_LOOP_COUNT;
+
+    uint16_t frames = 0;
+    uint8_t step = 0;
+    int8_t _scale;
+
+    int8_t hide_planet = 0;
+    int8_t hide_eye = 1;
+
+    while (1)
+    {
+        refresh();
+        intensity(0x7f);
+
+        _scale = (int8_t)(scale >> 4) + 1;
+        for (uint8_t i = 0; i < 37; i++)
+        {
+            ring_y[i] = ring[i][1] / _scale;
+        }
+
+        // draw rings
+        set_scale(0x40);
+        reset_beam();
+        move(ring_y[0], ring[0][0]);
+        for (uint8_t i = 1; i < 37; i++)
+        {
+            const int8_t x = ring[i][0];
+            const int8_t y = ring_y[i];
+            line_pat(x, y, pattern);
+        }
+
+        reset_beam();
+        set_scale(0x48);
+        move(ring_y[0], ring[0][0]);
+        for (uint8_t i = 1; i < 37; i++)
+        {
+            const int8_t x = ring[i][0];
+            const int8_t y = ring_y[i];
+            line_pat(x, y, pattern);
+        }
+
+        reset_beam();
+        set_scale(0x56);
+        move(ring_y[0], ring[0][0]);
+        for (uint8_t i = 1; i < 37; i++)
+        {
+            const int8_t x = ring[i][0];
+            const int8_t y = ring_y[i];
+            line_pat(x, y, pattern);
+        }
+
+        reset_beam();
+        set_scale(0x64);
+        move(ring_y[0], ring[0][0]);
+        for (uint8_t i = 1; i < 37; i++)
+        {
+            const int8_t x = ring[i][0];
+            const int8_t y = ring_y[i];
+            line_pat(x, y, pattern);
+        }
+
+        if (!hide_planet)
+        {
+
+            // draw a planet
+            reset_beam();
+            set_scale(0x28 + scale_offset);
+            move(saturn[0][1], saturn[0][0]);
+            for (uint8_t i = 1; i < 37; i++)
+            {
+                const int8_t x = saturn[i][0];
+                const int8_t y = saturn[i][1];
+                line(y, x);
+            }
+        }
+
+        if (!hide_eye)
+        {
+            // draw an eye
+            reset_beam();
+            set_scale(0x28 + scale_offset);
+            move(eye[0][1] + 5, eye[0][0]);
+            for (uint8_t i = 1; i < 5; i++)
+            {
+                const int8_t x = eye[i][0];
+                const int8_t y = eye[i][1];
+                line(y, x);
+            }
+            move(-75, 0);
+            line(-50, 0);
+        }
+
+        pattern = pattern >> 1;
+
+        if (pattern == 0)
+        {
+            pattern = 0x80;
+        }
+
+        frames++;
+
+        switch (step)
+        {
+        case 0:
+            if (frames == 200)
+            {
+                step = 1;
+                frames = 0;
+                scale_offset = 0;
+            }
+            break;
+
+        case 1:
+
+            scale += 4;
+
+            if (scale >= 128)
+            {
+                // scale = 1;
+                step = 2;
+                frames = 0;
+                hide_planet = 1;
+            }
+
+            scale_offset--;
+
+            break;
+        case 2:
+
+            frames++;
+
+            if (frames == 400)
+            {
+                frames = 0;
+                step = 3;
+            }
+
+            break;
+
+        case 3:
+
+            scale -= 4;
+
+            if (scale <= 0)
+            {
+                scale = 0;
+                step = 4;
+                frames = 0;
+                hide_planet = 0;
+                hide_eye = 0;
+            }
+
+            break;
+
+        default:
+            break;
+        }
+
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
+        {
+            return;
+        }
+    }
+}
+
 int main()
 {
+    saturn_demo();
     wave_demo();
     asteroids_demo();
     wp_init();
