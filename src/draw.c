@@ -4,6 +4,48 @@
 #include "audio.h"
 #include "config.h"
 
+void lines_pat(int8_t *list, uint8_t nr_lines, uint8_t pattern)
+{
+    asm
+    {
+        jsr   $F1AA       ; DP_to_D0: BIOS drawing needs DP = $D0
+        lda   :pattern
+        sta   $C829       ; Vec_Pattern: the on/off bits
+        lda   :nr_lines
+        deca              ; BIOS wants the count minus 1
+        ldx   :list       ; pairs of y, x (relative)
+        jsr   $F434       ; Draw_Pat_VL_a
+    }
+}
+
+void line_pat(int8_t x, int8_t y, uint8_t pattern)
+{
+    asm
+    {
+        lda   :y
+        sta   $D001       ; Y speed into the DAC
+        clr   $D000       ; connect the DAC to the Y sample-and-hold
+
+        lda   :pattern    ; also gives Y time to settle
+        ldb   :x
+
+        inc   $D000       ; disconnect: Y is now held
+        stb   $D001       ; the DAC now holds the X speed
+
+        ldb   #$40        ; timer 1 "finished" flag
+        sta   $D00A       ; first pattern byte to the shift register
+        clr   $D005       ; start timer 1: the beam starts moving
+
+pl_loop:
+        lda   :pattern
+        sta   $D00A       ; send the 8 bits again
+        bitb  $D00D       ; has the timer finished?
+        beq   pl_loop
+
+        clr   $D00A       ; beam off
+    }
+}
+
 void line_ex(int8_t x, int8_t y)
 {
     line(y, x);
