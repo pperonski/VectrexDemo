@@ -12,7 +12,7 @@ Plans for demos:
 
 5. Planet with orbiting moon
 
-6. Saturn with dotted rings - started
+6. Saturn with dotted rings - we can optimize it a bit
 
 7. Rotating 3D Rat model
 
@@ -299,269 +299,14 @@ void asteroids_demo()
     }
 }
 
+#include "wave_demo_misc.h"
+
 void wave_demo()
 {
     // In this demo we would tunnel like structures that would wave
     // in sinusoidal patern
 
     // It works but I need to think it through
-
-    const int8_t sinsoidal_wave[255] = {
-        0,
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        11,
-        12,
-        13,
-        14,
-        15,
-        15,
-        16,
-        17,
-        18,
-        18,
-        19,
-        20,
-        20,
-        21,
-        22,
-        22,
-        23,
-        24,
-        24,
-        25,
-        26,
-        26,
-        27,
-        27,
-        28,
-        28,
-        29,
-        29,
-        30,
-        30,
-        30,
-        31,
-        31,
-        32,
-        32,
-        32,
-        33,
-        33,
-        33,
-        33,
-        33,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        34,
-        33,
-        33,
-        33,
-        33,
-        32,
-        32,
-        32,
-        31,
-        31,
-        31,
-        30,
-        30,
-        29,
-        29,
-        28,
-        28,
-        27,
-        27,
-        26,
-        26,
-        25,
-        25,
-        24,
-        23,
-        23,
-        22,
-        21,
-        21,
-        20,
-        19,
-        19,
-        18,
-        17,
-        16,
-        16,
-        15,
-        14,
-        13,
-        13,
-        12,
-        11,
-        10,
-        9,
-        8,
-        8,
-        7,
-        6,
-        5,
-        4,
-        3,
-        3,
-        2,
-        1,
-        0,
-        0,
-        -1,
-        -2,
-        -3,
-        -3,
-        -4,
-        -5,
-        -6,
-        -7,
-        -8,
-        -8,
-        -9,
-        -10,
-        -11,
-        -12,
-        -13,
-        -13,
-        -14,
-        -15,
-        -16,
-        -16,
-        -17,
-        -18,
-        -19,
-        -19,
-        -20,
-        -21,
-        -21,
-        -22,
-        -23,
-        -23,
-        -24,
-        -25,
-        -25,
-        -26,
-        -26,
-        -27,
-        -27,
-        -28,
-        -28,
-        -29,
-        -29,
-        -30,
-        -30,
-        -31,
-        -31,
-        -31,
-        -32,
-        -32,
-        -32,
-        -33,
-        -33,
-        -33,
-        -33,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -34,
-        -33,
-        -33,
-        -33,
-        -33,
-        -33,
-        -32,
-        -32,
-        -32,
-        -31,
-        -31,
-        -30,
-        -30,
-        -30,
-        -29,
-        -29,
-        -28,
-        -28,
-        -27,
-        -27,
-        -26,
-        -26,
-        -25,
-        -24,
-        -24,
-        -23,
-        -22,
-        -22,
-        -21,
-        -20,
-        -20,
-        -19,
-        -18,
-        -18,
-        -17,
-        -16,
-        -15,
-        -15,
-        -14,
-        -13,
-        -12,
-        -11,
-        -11,
-        -10,
-        -9,
-        -8,
-        -7,
-        -6,
-        -6,
-        -5,
-        -4,
-        -3,
-        -2,
-        -1,
-        0};
 
     uint16_t start = VEC_LOOP_COUNT;
 
@@ -639,6 +384,8 @@ void wave_demo()
     }
 }
 
+#include "saturn_demo_misc.h"
+
 void saturn_demo()
 {
     /*
@@ -648,107 +395,17 @@ void saturn_demo()
 
     We should make planet scale dependent on rings scales, to make
     animation better.
+
+    For optimization:
+
+    - Let's replace fixed points aritmetic with precalculated values
+    - For frames where ring scale is 0 we can display flat dotted line
     */
 
-    const int8_t saturn[][2] = {
-        {0, 100},
-        {-17, -1},
-        {-16, -4},
-        {-15, -7},
-        {-14, -9},
-        {-12, -12},
-        {-9, -14},
-        {-7, -15},
-        {-4, -16},
-        {-1, -17},
-        {1, -17},
-        {4, -16},
-        {7, -15},
-        {9, -14},
-        {12, -12},
-        {14, -9},
-        {15, -7},
-        {16, -4},
-        {17, -1},
-        {17, 1},
-        {16, 4},
-        {15, 7},
-        {14, 9},
-        {12, 12},
-        {9, 14},
-        {7, 15},
-        {4, 16},
-        {1, 17},
-        {-1, 17},
-        {-4, 16},
-        {-7, 15},
-        {-9, 14},
-        {-12, 12},
-        {-14, 9},
-        {-15, 7},
-        {-16, 4},
-        {-17, 1}};
-
-#define SATURN_SCALE 4
-
-    const int16_t ring[][2] = {
-        {0, 50 << SATURN_SCALE},
-        {-17, 0},
-        {-16, (2 << SATURN_SCALE) * -1},
-        {-15, (3 << SATURN_SCALE) * -1},
-        {-14, (4 << SATURN_SCALE) * -1},
-        {-12, (6 << SATURN_SCALE) * -1},
-        {-9, (7 << SATURN_SCALE) * -1},
-        {-7, (7 << SATURN_SCALE) * -1},
-        {-4, (8 << SATURN_SCALE) * -1},
-        {-1, (8 << SATURN_SCALE) * -1},
-        {1, (8 << SATURN_SCALE) * -1},
-        {4, (8 << SATURN_SCALE) * -1},
-        {7, (7 << SATURN_SCALE) * -1},
-        {9, (7 << SATURN_SCALE) * -1},
-        {12, (6 << SATURN_SCALE) * -1},
-        {14, (4 << SATURN_SCALE) * -1},
-        {15, (3 << SATURN_SCALE) * -1},
-        {16, (2 << SATURN_SCALE) * -1},
-        {17, 0},
-        {17, 0},
-        {16, 2 << SATURN_SCALE},
-        {15, 3 << SATURN_SCALE},
-        {14, 4 << SATURN_SCALE},
-        {12, 6 << SATURN_SCALE},
-        {9, 7 << SATURN_SCALE},
-        {7, 7 << SATURN_SCALE},
-        {4, 8 << SATURN_SCALE},
-        {1, 8 << SATURN_SCALE},
-        {-1, 8 << SATURN_SCALE},
-        {-4, 8 << SATURN_SCALE},
-        {-7, 7 << SATURN_SCALE},
-        {-9, 7 << SATURN_SCALE},
-        {-12, 6 << SATURN_SCALE},
-        {-14, 4 << SATURN_SCALE},
-        {-15, 3 << SATURN_SCALE},
-        {-16, 2 << SATURN_SCALE},
-        {-17, 0}};
-
-    const int8_t eye[][2] = {
-        {0, 95},
-        {-50, -94},
-        {49, -95},
-        {50, 94},
-        {-50, 95}};
-
-    int8_t ring_y[37];
-
     uint8_t pattern = 0x80;
-    uint8_t _pattern;
 
     int8_t scale_offset = 0;
-
-    int8_t ring_y_offset = 0;
-
-    int16_t scale = 1 << SATURN_SCALE;
-    int8_t scale_dir = 1;
-
+    int16_t scale = 0;
     uint16_t start = VEC_LOOP_COUNT;
 
     uint16_t frames = 0;
@@ -765,63 +422,44 @@ void saturn_demo()
         refresh();
         intensity(0x7f);
 
-        for (uint8_t i = 0; i < 37; i++)
-        {
-            int16_t val = ring[i][1];
-            // get absolute value
-            if (val < 0)
-            {
-                val = -val;
-            }
-
-            val = (val * scale) >> (SATURN_SCALE * 2);
-
-            if (ring[i][1] < 0)
-            {
-                val = -val;
-            }
-
-            ring_y[i] = (int8_t)val;
-        }
-
         // draw rings
         set_scale(0x40);
         reset_beam();
-        move(ring_y[0], (int8_t)ring[0][0]);
+        move(scaled_rings[scale][0], (int8_t)ring[0][0]);
         for (uint8_t i = 1; i < 37; i++)
         {
             const int8_t x = (int8_t)ring[i][0];
-            const int8_t y = ring_y[i];
+            const int8_t y = scaled_rings[scale][i];
             line_pat(x, y, pattern);
         }
 
         reset_beam();
         set_scale(0x48);
-        move(ring_y[0], (int8_t)ring[0][0]);
+        move(scaled_rings[scale][0], (int8_t)ring[0][0]);
         for (uint8_t i = 1; i < 37; i++)
         {
             const int8_t x = (int8_t)ring[i][0];
-            const int8_t y = ring_y[i];
+            const int8_t y = scaled_rings[scale][i];
             line_pat(x, y, pattern);
         }
 
         reset_beam();
         set_scale(0x56);
-        move(ring_y[0], (int8_t)ring[0][0]);
+        move(scaled_rings[scale][0], (int8_t)ring[0][0]);
         for (uint8_t i = 1; i < 37; i++)
         {
             const int8_t x = (int8_t)ring[i][0];
-            const int8_t y = ring_y[i];
+            const int8_t y = scaled_rings[scale][i];
             line_pat(x, y, pattern);
         }
 
         reset_beam();
         set_scale(0x64);
-        move(ring_y[0], (int8_t)ring[0][0]);
+        move(scaled_rings[scale][0], (int8_t)ring[0][0]);
         for (uint8_t i = 1; i < 37; i++)
         {
             const int8_t x = (int8_t)ring[i][0];
-            const int8_t y = ring_y[i];
+            const int8_t y = scaled_rings[scale][i];
             line_pat(x, y, pattern);
         }
 
@@ -868,7 +506,7 @@ void saturn_demo()
         switch (step)
         {
         case 0:
-            if (frames == 200)
+            if (frames == 100)
             {
                 step = 1;
                 frames = 0;
@@ -878,16 +516,16 @@ void saturn_demo()
 
         case 1:
 
-            scale--;
+            scale++;
             scale_offset -= 4;
 
-            if (scale == 0)
+            if (scale == 16)
             {
                 step = 2;
                 frames = 0;
                 scale_offset = -0x28;
             }
-            else if (scale < 6)
+            else if (scale > 12)
             {
                 hide_planet = 1;
             }
@@ -896,7 +534,7 @@ void saturn_demo()
 
             frames++;
 
-            if (frames == 100)
+            if (frames == 50)
             {
                 frames = 0;
                 step = 3;
@@ -908,7 +546,7 @@ void saturn_demo()
 
         case 3:
 
-            scale++;
+            scale--;
             scale_offset += 2;
 
             if (scale_offset >= 0)
@@ -916,7 +554,7 @@ void saturn_demo()
                 scale_offset = 0;
             }
 
-            if (scale == (1 << SATURN_SCALE))
+            if (scale == 0)
             {
                 step = 4;
                 scale_offset = 0;
