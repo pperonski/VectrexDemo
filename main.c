@@ -4,7 +4,7 @@ Plans for demos:
 
 1. Rotating and squashing cube - done
 
-2. Wave lines - started
+2. Wave lines - done
 
 3. Moving through tunnel - started
 
@@ -564,7 +564,7 @@ void wave_demo()
     uint16_t start = VEC_LOOP_COUNT;
 
     uint8_t ang = 0;
-    int8_t y_values[25];
+    int8_t y_values[13];
 
     int8_t side;
     int8_t half;
@@ -572,7 +572,7 @@ void wave_demo()
 
     while (1)
     {
-        for (uint8_t i = 0; i < 25; i++)
+        for (uint8_t i = 0; i < 13; i++)
         {
             y_values[i] = sinsoidal_wave[(uint8_t)(ang + i * 16)] - 50 - i * 2;
         }
@@ -583,12 +583,12 @@ void wave_demo()
         reset_beam();
 
         side = 5;
-        move(y_values[10], side * 10);
+        move(y_values[0], side * 10);
 
-        for (uint8_t i = 11; i < 25; i++)
+        for (uint8_t i = 1; i < 13; i++)
         {
             dy = y_values[i] - y_values[i - 1];
-            half = side * i;
+            half = side * (i + 11);
 
             // moves with zig zag pattern
             set_scale(0x7f);
@@ -601,7 +601,7 @@ void wave_demo()
             side = -side; // next row goes the other way
         }
 
-        for (uint8_t i = 0; i < 25; i++)
+        for (uint8_t i = 0; i < 13; i++)
         {
             y_values[i] = -sinsoidal_wave[(uint8_t)(ang + i * 16)] + 80 - i * 2;
         }
@@ -610,12 +610,12 @@ void wave_demo()
         reset_beam();
 
         side = 5;
-        move(y_values[10], side * 10);
+        move(y_values[0], side * 10);
 
-        for (uint8_t i = 11; i < 25; i++)
+        for (uint8_t i = 1; i < 13; i++)
         {
             dy = y_values[i] - y_values[i - 1];
-            half = side * i;
+            half = side * (i + 11);
 
             // moves with zig zag pattern
             set_scale(0x7f);
