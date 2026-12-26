@@ -569,154 +569,43 @@ void wave_demo()
     uint16_t start = VEC_LOOP_COUNT;
 
     uint8_t ang = 0;
-
-    int8_t last_y = 0;
-
     int8_t y_values[25];
+
+    int8_t side;
+    int8_t half;
+    int8_t dy;
 
     while (1)
     {
         for (uint8_t i = 0; i < 25; i++)
         {
-            y_values[i] = sinsoidal_wave[ang + i * 8] - 50 - i * 2;
+            y_values[i] = sinsoidal_wave[(uint8_t)(ang + i * 16)] - i * 2;
         }
 
         refresh();
         intensity(0x7f);
         set_scale(0x7f);
-
-        last_y = 0;
-
-        reset_beam();
-        move(0, 4);
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, 1);
-            line(0, 1);
-
-            last_y = y;
-        }
-
-        last_y = 0;
-
-        reset_beam();
-        move(0, 6);
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, 2);
-            line(0, 1);
-
-            last_y = y;
-        }
-
-        last_y = 0;
-
-        reset_beam();
-        move(0, 8);
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, 3);
-            line(0, 1);
-
-            last_y = y;
-        }
-
-        last_y = 0;
-
-        reset_beam();
-        move(0, 5);
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, 4);
-            line(0, 1);
-
-            last_y = y;
-        }
-
-        last_y = 0;
-
         reset_beam();
 
-        for (uint8_t i = 0; i < 25; i++)
+        move(y_values[0], 0);
+        line(0, 1);
+        move(0, -1); // back to centre
+
+        side = 5;
+
+        for (uint8_t i = 1; i < 25; i++)
         {
-            int8_t y = y_values[i];
+            dy = y_values[i] - y_values[i - 1];
+            half = side * i;
 
-            move(y - last_y, -1);
-            line(0, 1);
+            // moves with zig zag pattern
+            set_scale(0x7f);
+            move(dy, side); // to this row's outer edge
 
-            last_y = y;
-        }
+            set_scale(0xFE);
+            line_pat(-half, 0, DOTTED_PATTERN);
 
-        last_y = 0;
-
-        reset_beam();
-        move(0, -4);
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, -2);
-            line(0, 1);
-
-            last_y = y;
-        }
-
-        last_y = 0;
-
-        reset_beam();
-        move(0, -6);
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, -3);
-            line(0, 1);
-
-            last_y = y;
-        }
-
-        last_y = 0;
-
-        reset_beam();
-        move(0, -8);
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, -4);
-            line(0, 1);
-
-            last_y = y;
-        }
-
-        last_y = 0;
-
-        reset_beam();
-        move(0, -5);
-
-        for (uint8_t i = 0; i < 25; i++)
-        {
-            int8_t y = y_values[i];
-
-            move(y - last_y, -5);
-            line(0, 1);
-
-            last_y = y;
+            side = -side; // next row goes the other way
         }
 
         ang++;
