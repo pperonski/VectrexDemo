@@ -689,43 +689,45 @@ void saturn_demo()
         {-16, 4},
         {-17, 1}};
 
-    const int8_t ring[][2] = {
-        {0, 50},
+#define SATURN_SCALE 4
+
+    const int16_t ring[][2] = {
+        {0, 50 << SATURN_SCALE},
         {-17, 0},
-        {-16, -2},
-        {-15, -3},
-        {-14, -4},
-        {-12, -6},
-        {-9, -7},
-        {-7, -7},
-        {-4, -8},
-        {-1, -8},
-        {1, -8},
-        {4, -8},
-        {7, -7},
-        {9, -7},
-        {12, -6},
-        {14, -4},
-        {15, -3},
-        {16, -2},
+        {-16, (2 << SATURN_SCALE) * -1},
+        {-15, (3 << SATURN_SCALE) * -1},
+        {-14, (4 << SATURN_SCALE) * -1},
+        {-12, (6 << SATURN_SCALE) * -1},
+        {-9, (7 << SATURN_SCALE) * -1},
+        {-7, (7 << SATURN_SCALE) * -1},
+        {-4, (8 << SATURN_SCALE) * -1},
+        {-1, (8 << SATURN_SCALE) * -1},
+        {1, (8 << SATURN_SCALE) * -1},
+        {4, (8 << SATURN_SCALE) * -1},
+        {7, (7 << SATURN_SCALE) * -1},
+        {9, (7 << SATURN_SCALE) * -1},
+        {12, (6 << SATURN_SCALE) * -1},
+        {14, (4 << SATURN_SCALE) * -1},
+        {15, (3 << SATURN_SCALE) * -1},
+        {16, (2 << SATURN_SCALE) * -1},
         {17, 0},
         {17, 0},
-        {16, 2},
-        {15, 3},
-        {14, 4},
-        {12, 6},
-        {9, 7},
-        {7, 7},
-        {4, 8},
-        {1, 8},
-        {-1, 8},
-        {-4, 8},
-        {-7, 7},
-        {-9, 7},
-        {-12, 6},
-        {-14, 4},
-        {-15, 3},
-        {-16, 2},
+        {16, 2 << SATURN_SCALE},
+        {15, 3 << SATURN_SCALE},
+        {14, 4 << SATURN_SCALE},
+        {12, 6 << SATURN_SCALE},
+        {9, 7 << SATURN_SCALE},
+        {7, 7 << SATURN_SCALE},
+        {4, 8 << SATURN_SCALE},
+        {1, 8 << SATURN_SCALE},
+        {-1, 8 << SATURN_SCALE},
+        {-4, 8 << SATURN_SCALE},
+        {-7, 7 << SATURN_SCALE},
+        {-9, 7 << SATURN_SCALE},
+        {-12, 6 << SATURN_SCALE},
+        {-14, 4 << SATURN_SCALE},
+        {-15, 3 << SATURN_SCALE},
+        {-16, 2 << SATURN_SCALE},
         {-17, 0}};
 
     const int8_t eye[][2] = {
@@ -744,66 +746,81 @@ void saturn_demo()
 
     int8_t ring_y_offset = 0;
 
-    int16_t scale = 1;
+    int16_t scale = 1 << SATURN_SCALE;
     int8_t scale_dir = 1;
 
     uint16_t start = VEC_LOOP_COUNT;
 
     uint16_t frames = 0;
     uint8_t step = 0;
-    int8_t _scale;
 
     int8_t hide_planet = 0;
     int8_t hide_eye = 1;
+
+    int8_t pupil_x = 0;
+    int8_t pupil_dir = -1;
 
     while (1)
     {
         refresh();
         intensity(0x7f);
 
-        _scale = (int8_t)(scale >> 4) + 1;
         for (uint8_t i = 0; i < 37; i++)
         {
-            ring_y[i] = ring[i][1] / _scale;
+            int16_t val = ring[i][1];
+            // get absolute value
+            if (val < 0)
+            {
+                val = -val;
+            }
+
+            val = (val * scale) >> (SATURN_SCALE * 2);
+
+            if (ring[i][1] < 0)
+            {
+                val = -val;
+            }
+
+            ring_y[i] = (int8_t)val;
         }
 
         // draw rings
         set_scale(0x40);
         reset_beam();
-        move(ring_y[0], ring[0][0]);
+        move(ring_y[0], (int8_t)ring[0][0]);
         for (uint8_t i = 1; i < 37; i++)
         {
-            const int8_t x = ring[i][0];
+            const int8_t x = (int8_t)ring[i][0];
             const int8_t y = ring_y[i];
             line_pat(x, y, pattern);
         }
 
         reset_beam();
         set_scale(0x48);
-        move(ring_y[0], ring[0][0]);
+        move(ring_y[0], (int8_t)ring[0][0]);
         for (uint8_t i = 1; i < 37; i++)
         {
-            const int8_t x = ring[i][0];
+            const int8_t x = (int8_t)ring[i][0];
             const int8_t y = ring_y[i];
             line_pat(x, y, pattern);
         }
 
         reset_beam();
         set_scale(0x56);
-        move(ring_y[0], ring[0][0]);
+        move(ring_y[0], (int8_t)ring[0][0]);
         for (uint8_t i = 1; i < 37; i++)
         {
-            const int8_t x = ring[i][0];
+            const int8_t x = (int8_t)ring[i][0];
             const int8_t y = ring_y[i];
             line_pat(x, y, pattern);
         }
 
         reset_beam();
         set_scale(0x64);
-        move(ring_y[0], ring[0][0]);
+        move(ring_y[0], (int8_t)ring[0][0]);
         for (uint8_t i = 1; i < 37; i++)
         {
-            const int8_t x = ring[i][0];
+            const int8_t x = (int8_t)ring[i][0];
             const int8_t y = ring_y[i];
             line_pat(x, y, pattern);
         }
@@ -835,7 +852,7 @@ void saturn_demo()
                 const int8_t y = eye[i][1];
                 line(y, x);
             }
-            move(-75, 0);
+            move(-75, pupil_x);
             line(-50, 0);
         }
 
@@ -861,42 +878,91 @@ void saturn_demo()
 
         case 1:
 
-            scale += 4;
+            scale--;
+            scale_offset -= 4;
 
-            if (scale >= 128)
+            if (scale == 0)
             {
-                // scale = 1;
                 step = 2;
                 frames = 0;
+                scale_offset = -0x28;
+            }
+            else if (scale < 6)
+            {
                 hide_planet = 1;
             }
-
-            scale_offset--;
-
             break;
         case 2:
 
             frames++;
 
-            if (frames == 400)
+            if (frames == 100)
             {
                 frames = 0;
                 step = 3;
+                hide_planet = 0;
+                hide_eye = 0;
             }
 
             break;
 
         case 3:
 
-            scale -= 4;
+            scale++;
+            scale_offset += 2;
 
-            if (scale <= 0)
+            if (scale_offset >= 0)
             {
-                scale = 0;
+                scale_offset = 0;
+            }
+
+            if (scale == (1 << SATURN_SCALE))
+            {
                 step = 4;
+                scale_offset = 0;
                 frames = 0;
-                hide_planet = 0;
-                hide_eye = 0;
+                pupil_dir = -1;
+                pupil_x = 0;
+            }
+
+            break;
+
+        case 4:
+
+            pupil_x += pupil_dir;
+
+            if (pupil_x == -10)
+            {
+                pupil_dir = 1;
+            }
+            else if (pupil_x == 10)
+            {
+                pupil_dir = -1;
+            }
+
+            if (frames == 100)
+            {
+                step = 5;
+                frames = 0;
+            }
+
+            break;
+
+        case 5:
+            scale--;
+            scale_offset -= 4;
+
+            if (scale == 0)
+            {
+                step = 2;
+                frames = 0;
+                scale_offset = -0x28;
+                return;
+            }
+            else if (scale < 6)
+            {
+                hide_planet = 1;
+                hide_eye = 1;
             }
 
             break;
