@@ -98,16 +98,16 @@ void draw_figure(int16_t points[][3], const uint8_t *path)
     }
 }
 
-void draw_figure_2d(int16_t points[][2], const uint8_t *path)
+void draw_figure_2d(const int8_t points[][2], const uint8_t *path)
 {
     reset_beam();
-    int16_t cur_x = 0, cur_y = 0;
+    int8_t cur_x = 0, cur_y = 0;
     uint8_t v;
 
     while ((v = *path++) != PATH_END)
     {
         // Remove move flag with 0x7F
-        const int16_t *p = points[v & 0x7F];
+        const int8_t *p = points[v & 0x7F];
         const int8_t dx = (int8_t)(p[0] - cur_x);
         const int8_t dy = (int8_t)(p[1] - cur_y);
 

@@ -10,15 +10,14 @@ Plans for demos:
 
 4. Moving through asteroid field - done
 
-5. Planet with orbiting moon
+5. Saturn with dotted rings - done
 
-6. Saturn with dotted rings - we can optimize it a bit
-
-7. Rotating 3D Rat model
+6. Rotating 3D Rat model - started
 
 Now playing raw samples is not quite possible, so we are left
 with synthesised sound. It is better than nothing I guess.
 
+Maybe we could switch to free bird sounds.
 */
 
 #include <vectrex/bios.h>
@@ -218,7 +217,7 @@ void tunnel_demo()
         set_scale(254);
         draw_figure(hexagon, hexagon_path);
 
-        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(60))
         {
             return;
         }
@@ -292,7 +291,7 @@ void asteroids_demo()
             draw_stone(stone_id);
         }
 
-        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(60))
         {
             return;
         }
@@ -377,7 +376,7 @@ void wave_demo()
 
         ang++;
 
-        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(600))
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(60))
         {
             return;
         }
@@ -587,10 +586,10 @@ void saturn_demo()
             break;
 
         case 5:
-            scale--;
+            scale++;
             scale_offset -= 4;
 
-            if (scale == 0)
+            if (scale == 16)
             {
                 step = 2;
                 frames = 0;
@@ -616,13 +615,62 @@ void saturn_demo()
     }
 }
 
+#include "rat_anim.h"
+
+typedef const char Point2D[2];
+
+void spinning_rat_demo()
+{
+    uint16_t start = VEC_LOOP_COUNT;
+
+    uint8_t frame = 0;
+
+    while (1)
+    {
+        refresh();
+        intensity(0x7f);
+        set_scale(0x7f);
+        reset_beam();
+
+        const int8_t *points = anim_get_points(frame);
+        const uint8_t *path = anim_get_path(frame);
+
+        draw_figure_2d((const Point2D *)points, path);
+
+        frame++;
+
+        if (frame >= 127)
+        {
+            frame = 0;
+        }
+
+        if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(30))
+        {
+            return;
+        }
+    }
+}
+
 int main()
 {
-    saturn_demo();
-    wave_demo();
-    asteroids_demo();
-    wp_init();
-    tunnel_demo();
-    cude_demo();
+    while (1)
+    {
+        cude_demo();
+
+        spinning_rat_demo();
+
+        tunnel_demo();
+
+        spinning_rat_demo();
+
+        wave_demo();
+
+        asteroids_demo();
+
+        saturn_demo();
+
+        spinning_rat_demo();
+    }
+
     return 0;
 }
