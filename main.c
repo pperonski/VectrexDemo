@@ -6,18 +6,13 @@ Plans for demos:
 
 2. Wave lines - done
 
-3. Moving through tunnel - started
+3. Moving through tunnel - done
 
 4. Moving through asteroid field - done
 
 5. Saturn with dotted rings - done
 
-6. Rotating 3D Rat model - started
-
-Now playing raw samples is not quite possible, so we are left
-with synthesised sound. It is better than nothing I guess.
-
-Maybe we could switch to free bird sounds.
+6. Rotating 3D Rat model - done
 */
 
 #pragma vx_copyright "2026"
@@ -30,6 +25,9 @@ Maybe we could switch to free bird sounds.
 #include "config.h"
 #include "global.h"
 
+/*
+ * Synchronization and audio pipeline.
+ */
 void refresh()
 {
     if (!wp_frame()) /* fill the BIOS music work buffer */
@@ -38,6 +36,13 @@ void refresh()
     vx_do_sound();
 }
 
+/**
+ * A demo showing a 3D cube squashing and poping up, while
+ * doing rotation.
+ *
+ * In that demo I was playing around with 3D transformation, which
+ * are quite demanding for the hardware.
+ */
 void cude_demo()
 {
     static int16_t demo_counter = 0;
@@ -163,34 +168,24 @@ void cude_demo()
     }
 }
 
+#include "tunnel_demo_misc.h"
+
+/**
+ * A demo simulating moving through warp
+ * tunnel.
+ */
 void tunnel_demo()
 {
-    // I need to think it through
-    int16_t hexagon[][3] = {
-        {50, 0, 0},
-        {25, 43, 0},
-        {-25, 43, 0},
-        {-50, 0, 0},
-        {-25, -43, 0},
-        {25, -43, 0}};
-
-    int16_t tunnel_outlines[][2][2] = {
-        {{16, 0}, {100, 0}},
-        {{8, 13}, {50, 86}},
-        {{-7, 13}, {-49, 86}},
-        {{-16, 0}, {-100, 0}},
-        {{-8, -13}, {-50, -86}},
-        {{8, -13}, {50, -86}}};
-
-    const uint8_t hexagon_path[] = {
-        PATH_MOVE | 0, 1, 2, 3, 4, 5, 0, PATH_END};
-
     int16_t transformed_hexagon[6][3];
 
     uint16_t start = VEC_LOOP_COUNT;
 
     uint8_t angle = 0;
-    uint8_t scale = 40;
+    uint16_t scale[3] = {60, 140, 220};
+    int8_t x;
+    int8_t y;
+
+    uint8_t pattern = 0x80;
 
     while (1)
     {
@@ -201,24 +196,34 @@ void tunnel_demo()
         // draw tunnel outline
         for (uint8_t i = 0; i < 6; i++)
         {
-            draw_lines(tunnel_outlines[i], 2);
+            reset_beam();
+            x = tunnel_outlines[i][0][0];
+            y = tunnel_outlines[i][0][1];
+            move(y, x);
+            x = tunnel_outlines[i][1][0];
+            y = tunnel_outlines[i][1][1];
+            line_pat(x, y, pattern);
         }
 
-        set_scale(40);
-        draw_figure(hexagon, hexagon_path);
-
-        set_scale(scale);
-        draw_figure(hexagon, hexagon_path);
-
-        scale++;
-
-        if (scale == 254)
+        for (uint8_t i = 0; i < 3; i++)
         {
-            scale = 40;
+            set_scale((uint8_t)scale[i]);
+            draw_figure_2d(hexagon, hexagon_path);
+
+            scale[i] += 8;
+
+            if (scale[i] >= 254)
+            {
+                scale[i] = 40;
+            }
         }
 
-        set_scale(254);
-        draw_figure(hexagon, hexagon_path);
+        pattern = pattern >> 2;
+
+        if (pattern == 0)
+        {
+            pattern = 0x80;
+        }
 
         if (VEC_LOOP_COUNT - start > SECONDS_TO_TICKS(60))
         {
@@ -229,14 +234,11 @@ void tunnel_demo()
 
 #include "asteroids_demo_misc.h"
 
+/**
+ * Demo simulating moving through filed of asteroids.
+ */
 void asteroids_demo()
 {
-    // It works quite well
-    // but it would be nice to avoid overlapps between
-    // objects as much as possible.
-    // maybe use smaller objects/smaller max scale to make
-    // asteroids not too big
-
     const int16_t points_count = 4;
 
     int16_t points[4][4] = {
@@ -273,7 +275,7 @@ void asteroids_demo()
 
             if (p[2] < 0)
             {
-                // give random coordinates
+                // select random asteroid type
                 p[2] = 255;
                 p[3] = random() % 4;
                 continue;
@@ -303,21 +305,20 @@ void asteroids_demo()
 
 #include "wave_demo_misc.h"
 
+/**
+ * A demo showing a points moving in
+ * sinusoidal pattern.
+ */
 void wave_demo()
 {
-    // In this demo we would tunnel like structures that would wave
-    // in sinusoidal patern
-
-    // It works but I need to think it through
-
     uint16_t start = VEC_LOOP_COUNT;
 
     uint8_t ang = 0;
-    int8_t y_values[13];
 
     int8_t side;
     int8_t half;
     int8_t dy;
+    int8_t y_values[13];
 
     while (1)
     {
@@ -388,22 +389,11 @@ void wave_demo()
 
 #include "saturn_demo_misc.h"
 
+/**
+ * Demo showing Saturn with rings, with a little suprise.
+ */
 void saturn_demo()
 {
-    /*
-    I have an idea.
-    Let it be a saturn for a few moments, but then its rings squish
-    and it would act as an eye.
-
-    We should make planet scale dependent on rings scales, to make
-    animation better.
-
-    For optimization:
-
-    - Let's replace fixed points aritmetic with precalculated values
-    - For frames where ring scale is 0 we can display flat dotted line
-    */
-
     uint8_t pattern = 0x80;
 
     int8_t scale_offset = 0;
@@ -425,15 +415,6 @@ void saturn_demo()
         intensity(0x7f);
 
         // draw rings
-        set_scale(0x40);
-        reset_beam();
-        move(scaled_rings[scale][0], (int8_t)ring[0][0]);
-        for (uint8_t i = 1; i < 37; i++)
-        {
-            const int8_t x = (int8_t)ring[i][0];
-            const int8_t y = scaled_rings[scale][i];
-            line_pat(x, y, pattern);
-        }
 
         reset_beam();
         set_scale(0x48);
@@ -519,7 +500,6 @@ void saturn_demo()
         case 1:
 
             scale++;
-            scale_offset -= 4;
 
             if (scale == 16)
             {
@@ -527,9 +507,13 @@ void saturn_demo()
                 frames = 0;
                 scale_offset = -0x28;
             }
-            else if (scale > 12)
+            else if (scale == 10)
             {
                 hide_planet = 1;
+            }
+            else if (scale < 10)
+            {
+                scale_offset -= 4;
             }
             break;
         case 2:
@@ -550,11 +534,6 @@ void saturn_demo()
 
             scale--;
             scale_offset += 2;
-
-            if (scale_offset >= 0)
-            {
-                scale_offset = 0;
-            }
 
             if (scale == 0)
             {
@@ -584,6 +563,7 @@ void saturn_demo()
             {
                 step = 5;
                 frames = 0;
+                scale = 0;
             }
 
             break;
@@ -622,6 +602,9 @@ void saturn_demo()
 
 typedef const char Point2D[2];
 
+/**
+ * Demo showing rat spinning horizontally.
+ */
 void spinning_rat_demo()
 {
     uint16_t start = VEC_LOOP_COUNT;
