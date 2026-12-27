@@ -64,7 +64,7 @@ void draw2d(int16_t points[][2], const uint16_t num_points, uint8_t scale)
     line_ex((int8_t)(points[0][0] - points[num_points - 1][0]), (int8_t)(points[0][1] - points[num_points - 1][1]));
 }
 
-void draw_lines(int16_t points[][2], const uint16_t num_points)
+void draw_lines(const int16_t points[][2], const uint16_t num_points)
 {
     reset_beam();
     move((int8_t)points[0][1], (int8_t)points[0][0]); // Move to the starting position
