@@ -11,7 +11,7 @@ INC_DIR   := include
 BUILD_DIR := build
  
 CC        := cmoc
-CFLAGS    := --vectrex -O0 -I$(INC_DIR)
+CFLAGS    := --vectrex -O2 -I$(INC_DIR)
 LDFLAGS   := --vectrex
  
 EMU       := mame
