@@ -20,6 +20,9 @@ with synthesised sound. It is better than nothing I guess.
 Maybe we could switch to free bird sounds.
 */
 
+#pragma vx_copyright "2026"
+#pragma vx_title "DEMO RAT"
+
 #include <vectrex/bios.h>
 #include "draw.h"
 #include "point_transformation.h"
