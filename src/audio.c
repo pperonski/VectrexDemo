@@ -32,7 +32,7 @@ void vx_do_sound(void)
     }
 }
 
-static void load_step(void)
+static void load_step()
 {
     const uint8_t *o = song_order[GLOBALS.wp_bar];
     uint8_t d = drum_pat[o[2] & 15][GLOBALS.wp_step >> 2];
@@ -45,7 +45,7 @@ static void load_step(void)
 void wp_init()
 {
     uint8_t i;
-    music_set_flag(0); /* keep the BIOS music player idle */
+    vx_music_flag(0); /* keep the BIOS music player idle */
     for (i = 0; i < 14; i++)
         GLOBALS.regs[i] = 0;
     GLOBALS.regs[13] = 0x08; /* repeating saw down; never changed */
@@ -60,11 +60,11 @@ void wp_init()
 uint8_t wp_frame()
 {
     uint8_t i, mix, vc;
-    unsigned int t;
+    uint16_t t;
 
-    if (GLOBALS.wp_acc >= 75)
+    if (GLOBALS.wp_acc >= WP_STEP_LEN)
     {
-        GLOBALS.wp_acc -= 75;
+        GLOBALS.wp_acc -= WP_STEP_LEN;
         GLOBALS.wp_fi = 0;
         if (++GLOBALS.wp_step == 16)
         {
@@ -74,7 +74,7 @@ uint8_t wp_frame()
         }
         load_step();
     }
-    GLOBALS.wp_acc += 14;
+    GLOBALS.wp_acc += WP_STEP_ADD;
 
     GLOBALS.regs[11] = bass_ep[GLOBALS.cur_bass];
     GLOBALS.regs[12] = 0;
